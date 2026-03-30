@@ -1,0 +1,36 @@
+import { getDoctorAvailabilities } from "@/services/availabilityService";
+import { addAvailabilityAction } from "@/app/actions/availability";
+
+export default async function AvailabilityPage() {
+    // Note: Dans un cas réel, l'ID viendrait de la session utilisateur
+    const doctorId = 1; 
+    const availabilities = await getDoctorAvailabilities(doctorId);
+
+    return (
+        <div className="p-8">
+            <h1 className="text-2xl font-bold mb-6">Mes Disponibilités</h1>
+
+            {/* Formulaire d'ajout rapide */}
+            <form action={addAvailabilityAction} className="flex gap-4 mb-8 bg-gray-50 p-4 rounded border">
+                <input type="hidden" name="doctorId" value={doctorId} />
+                <input type="date" name="date" required className="border p-2 rounded" />
+                <input type="time" name="time" required className="border p-2 rounded" />
+                <button type="submit" className="bg-green-600 text-white px-4 py-2 rounded">
+                    Ajouter un créneau
+                </button>
+            </form>
+
+            {/* Liste des créneaux existants */}
+            <div className="grid gap-2">
+                {availabilities.map((slot) => (
+                    <div key={slot.id} className="p-3 border rounded flex justify-between items-center">
+                        <span>{new Date(slot.start_time).toLocaleString('fr-FR')}</span>
+                        <span className={slot.is_booked ? "text-red-500" : "text-green-500"}>
+                            {slot.is_booked ? "Réservé" : "Libre"}
+                        </span>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
