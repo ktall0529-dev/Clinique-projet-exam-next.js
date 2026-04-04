@@ -81,7 +81,7 @@ export default function RegisterPage() {
                             className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-pink-300 outline-none bg-white text-slate-700"
                         >
                             <option value="patient">Un Patient</option>
-                            <option value="medecin">Un Médecin</option>
+                            <option value="doctor">Un Médecin</option>
                         </select>
                     </div>
 

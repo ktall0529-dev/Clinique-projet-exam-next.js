@@ -24,28 +24,22 @@ export async function loginUserAction(formData) {
         }
 
         const user = rows[0];
-        
-        // LOG de contrôle : regarde ton terminal VS Code quand tu te connectes
-        console.log("Connexion réussie ! Rôle détecté en BDD :", user.role);
-
-        // On stocke le rôle dans un cookie (optionnel mais utile pour la sécurité)
         const cookieStore = await cookies();
-        cookieStore.set('user_role', user.role, { 
-            httpOnly: true,
-            maxAge: 60 * 60 * 24 // 1 jour
-        });
 
-        // On renvoie SUCCESS et le ROLE au composant Client (login/page.js)
-        return { 
-            success: true, 
-            role: user.role 
-        };
+        // 2. ON ENREGISTRE L'ID ET LE ROLE DANS LES COOKIES
+        // C'est ce qui permet aux pages de savoir quel docteur est connecté
+        cookieStore.set('user_id', user.id.toString(), { httpOnly: true });
+        cookieStore.set('user_role', user.role, { httpOnly: true });
+
+        // 3. On renvoie le rôle au client pour la redirection
+        return { success: true, role: user.role };
+        
 
     } catch (error) {
-        console.error("Détail de l'erreur SQL (Login):", error.message);
-        return { error: "Erreur de base de données. Vérifiez vos colonnes." };
+        return { error: "Erreur de connexion à la base de données." };
     }
 }
+
 
 /**
  * ACTION : INSCRIPTION

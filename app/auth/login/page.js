@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-// Importation de l'action pour corriger l'erreur de référence
 import { loginUserAction } from '@/app/actions/auth'; 
 
 export default function LoginPage() {
@@ -13,91 +12,89 @@ export default function LoginPage() {
     const searchParams = useSearchParams();
     
     const message = searchParams.get('message');
+    const redirectTo = searchParams.get('redirect'); // Récupère l'URL de redirection
 
     async function handleSubmit(formData) {
         setLoading(true);
         setError(null);
         
         try {
-            // FIX : On définit "result" en appelant l'action serveur
             const result = await loginUserAction(formData);
 
-            if (result?.error) {
-                setError(result.error);
-                setLoading(false);
-            } else {
-                // Redirection précise selon le rôle retourné par la BDD
-                if (result.role === 'medecin') {
+            if (result.success) {
+                if (result.role === 'doctor') {
                     router.push('/dashboard/doctor/appointments');
                 } else {
-                    router.push('/dashboard/patient/book');
+                    // Redirige vers la page demandée OU vers la prise de RDV par défaut
+                    const destination = redirectTo || '/dashboard/patient/book';
+                    router.push(destination);
                 }
+            } else {
+                setError(result.error || "Identifiants incorrects.");
+                setLoading(false);
             }
         } catch (err) {
-            setError("Impossible de se connecter au serveur. Vérifiez MySQL.");
+            setError("Erreur de connexion au serveur.");
             setLoading(false);
         }
     }
 
     return (
-        /* Fond de page : bg-pink-30 */
-        <div className="min-h-screen bg-pink-30 flex items-center justify-center p-4">
-            {/* Bordure de carte : border-pink-200 */}
-            <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 border border-pink-200">
+        <div className="min-h-screen bg-pink-50 flex items-center justify-center p-4">
+            <div className="max-w-md w-full bg-white rounded-[2.5rem] shadow-2xl p-10 border border-pink-100">
                 <div className="text-center mb-8">
-                    {/* Logo et Titre : bg-pink-500 */}
-                    <div className="w-12 h-12 bg-pink-500 rounded-xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4">T</div>
-                    <h1 className="text-2xl font-bold text-slate-800">Connexion</h1>
-                    <p className="text-slate-500 mt-2">Accédez à votre espace Clinique TALL</p>
+                    <div className="w-14 h-14 bg-pink-500 rounded-2xl flex items-center justify-center text-white font-black text-2xl mx-auto mb-4 shadow-lg shadow-pink-200">T</div>
+                    <h1 className="text-3xl font-black text-slate-800 tracking-tight">Connexion</h1>
+                    <p className="text-slate-400 font-bold text-sm mt-2">Accédez à votre espace Clinique TALL</p>
                 </div>
 
                 {message === 'success' && (
-                    <div className="bg-green-50 border-l-4 border-green-500 p-4 mb-6 text-green-700 text-sm">
-                        Votre compte a été créé ! Vous pouvez vous connecter.
+                    <div className="bg-emerald-50 text-emerald-600 p-4 rounded-2xl mb-6 text-xs font-black uppercase tracking-widest text-center border border-emerald-100">
+                        Compte créé ! Connectez-vous.
                     </div>
                 )}
 
                 {error && (
-                    <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6 text-red-700 text-sm">
+                    <div className="bg-rose-50 text-rose-500 p-4 rounded-2xl mb-6 text-xs font-black text-center border border-rose-100">
                         {error}
                     </div>
                 )}
 
                 <form action={handleSubmit} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                        <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 ml-2">Email</label>
                         <input 
                             name="email" 
                             type="email" 
                             required 
                             placeholder="votre@email.com"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-pink-300 outline-none text-slate-900" 
+                            className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-pink-300 outline-none text-slate-900 font-bold placeholder:text-slate-300" 
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Mot de passe</label>
+                        <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 ml-2">Mot de passe</label>
                         <input 
                             name="password" 
                             type="password" 
                             required 
                             placeholder="••••••••"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-pink-300 outline-none text-slate-900" 
+                            className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-pink-300 outline-none text-slate-900 font-bold placeholder:text-slate-300" 
                         />
                     </div>
 
                     <button 
                         type="submit" 
                         disabled={loading}
-                        className="w-full bg-pink-500 text-white py-3 rounded-lg font-bold hover:bg-pink-600 transition disabled:bg-pink-400"
+                        className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] hover:bg-pink-500 transition-all shadow-xl disabled:bg-slate-300 active:scale-95"
                     >
-                        {loading ? "Connexion..." : "Se connecter"}
+                        {loading ? "Chargement..." : "Se connecter"}
                     </button>
                 </form>
 
-                <p className="text-center mt-6 text-sm text-slate-400">
-                    Pas encore de compte ?{" "}
-                    <Link href="/auth/register" className="text-pink-500 font-bold hover:underline">
+                <p className="text-center mt-8 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                    Nouveau ici ?{" "}
+                    <Link href="/auth/register" className="text-pink-500 hover:underline ml-1">
                         Créer un compte
                     </Link>
                 </p>
